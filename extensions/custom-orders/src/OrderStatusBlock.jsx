@@ -19,18 +19,17 @@ const STATUS_FILTERS = [
 ];
 
 /**
- * Prefer Shopify's order status URL. Fall back to the customer-account
- * order page built from the order id when that URL is missing.
+ * Open the custom-order-details extension for this order.
+ * Shopify's account URL uses only the numeric order id. A full GID
+ * contains "gid://", and the colon splits that URL.
  * @param {CustomerOrder} order
- * @returns {string}
  */
-function orderDetailsHref(order) {
-  if (order.statusPageUrl) {
-    return order.statusPageUrl;
-  }
+function openOrderDetails(order) {
+  const orderId = order.id.split('/').pop();
 
-  const numericId = order.id.split('/').pop();
-  return `shopify:customer-account/orders/${numericId}`;
+  shopify.navigation.navigate(
+    `extension:custom-order-details/customer-account.order.page.render/${orderId}`,
+  );
 }
 
 /**
@@ -248,7 +247,7 @@ function Extension() {
                   </s-text>
                   <s-text>{productSummary(order)}</s-text>
                   <s-badge>{getOrderStatus(order)}</s-badge>
-                  <s-button href={orderDetailsHref(order)}>
+                  <s-button type="button" onClick={() => openOrderDetails(order)}>
                     View Order
                   </s-button>
                 </s-stack>
